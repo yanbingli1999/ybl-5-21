@@ -108,37 +108,57 @@ export interface HealthCheckResult {
   error?: string;
 }
 
-async function ping(url: string): Promise<void> {
-  const response = await fetch(`${API_BASE}${url}`, {
-    method: 'GET',
-    headers: { 'Content-Type': 'application/json' },
-  });
-  if (!response.ok && response.status >= 500) {
-    const text = await response.text().catch(() => '');
-    throw new Error(text || `服务返回 ${response.status}`);
+async function ping(url: string, endpointName: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${url}`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (e) {
+    throw new Error('网络连接失败');
+  }
+
+  if (!response.ok) {
+    let detail = '';
+    try {
+      const data = (await response.json()) as { error?: string; success?: boolean };
+      if (data && data.success === false && data.error) {
+        detail = data.error;
+      }
+    } catch {
+      // ignore JSON parse error
+    }
+    throw new Error(detail || `服务返回 ${response.status}`);
+  }
+
+  try {
+    const data = (await response.json()) as { success?: boolean; error?: string };
+    if (data && data.success === false) {
+      throw new Error(data.error || `${endpointName}返回业务错误`);
+    }
+  } catch (e) {
+    if (e instanceof Error && e.message.includes('业务错误')) {
+      throw e;
+    }
   }
 }
 
 export const healthCheck = {
   materials: () =>
-    ping('/materials')
+    ping('/materials', '材料接口')
       .then(() => ({ name: '材料接口', ok: true }) as HealthCheckResult)
       .catch((e: Error) => ({ name: '材料接口', ok: false, error: e.message } as HealthCheckResult)),
   experiments: () =>
-    ping('/experiments')
+    ping('/experiments', '实验接口')
       .then(() => ({ name: '实验接口', ok: true }) as HealthCheckResult)
       .catch((e: Error) => ({ name: '实验接口', ok: false, error: e.message } as HealthCheckResult)),
   snapshots: () =>
-    ping('/snapshots/__health_check__')
+    ping('/snapshots/health-check', '快照接口')
       .then(() => ({ name: '快照接口', ok: true }) as HealthCheckResult)
-      .catch((e: Error) => {
-        if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError') || e.message.includes('Network request failed')) {
-          return { name: '快照接口', ok: false, error: e.message } as HealthCheckResult;
-        }
-        return { name: '快照接口', ok: true } as HealthCheckResult;
-      }),
+      .catch((e: Error) => ({ name: '快照接口', ok: false, error: e.message } as HealthCheckResult)),
   favorites: () =>
-    ping('/favorites')
+    ping('/favorites', '收藏接口')
       .then(() => ({ name: '收藏接口', ok: true }) as HealthCheckResult)
       .catch((e: Error) => ({ name: '收藏接口', ok: false, error: e.message } as HealthCheckResult)),
   runAll: async (): Promise<HealthCheckResult[]> => {
