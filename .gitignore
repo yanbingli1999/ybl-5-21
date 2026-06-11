@@ -1,0 +1,95 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+build
+dist-ssr
+.env
+.env.*
+!.env.example
+*.local
+
+# Runtime data
+api/data/experiments/
+api/data/favorites/
+api/data/snapshots/
+
+# Caches
+.cache/
+.parcel-cache/
+.turbo/
+.vite/
+.eslintcache
+coverage/
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Large media and binary artifacts
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.psd
+*.ai
+*.sketch
+*.fig
+*.iso
+*.dmg
+*.exe
+
+# Tooling workspace
+.trae/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Dependency manager caches
+.npm/
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+# Framework/build caches
+.next/
+.nuxt/
+.svelte-kit/
+.rollup.cache/
+.sass-cache/
+.nyc_output/
+*.tsbuildinfo
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+# Deployment/local metadata
+.vercel/
+.netlify/
+# Large package artifacts
+*.apk
+*.ipa
+*.msi
+*.pkg
