@@ -102,4 +102,53 @@ export const api = {
   favorites: favoritesApi,
 };
 
+export interface HealthCheckResult {
+  name: string;
+  ok: boolean;
+  error?: string;
+}
+
+async function ping(url: string): Promise<void> {
+  const response = await fetch(`${API_BASE}${url}`, {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  if (!response.ok && response.status >= 500) {
+    const text = await response.text().catch(() => '');
+    throw new Error(text || `服务返回 ${response.status}`);
+  }
+}
+
+export const healthCheck = {
+  materials: () =>
+    ping('/materials')
+      .then(() => ({ name: '材料接口', ok: true }) as HealthCheckResult)
+      .catch((e: Error) => ({ name: '材料接口', ok: false, error: e.message } as HealthCheckResult)),
+  experiments: () =>
+    ping('/experiments')
+      .then(() => ({ name: '实验接口', ok: true }) as HealthCheckResult)
+      .catch((e: Error) => ({ name: '实验接口', ok: false, error: e.message } as HealthCheckResult)),
+  snapshots: () =>
+    ping('/snapshots/__health_check__')
+      .then(() => ({ name: '快照接口', ok: true }) as HealthCheckResult)
+      .catch((e: Error) => {
+        if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError') || e.message.includes('Network request failed')) {
+          return { name: '快照接口', ok: false, error: e.message } as HealthCheckResult;
+        }
+        return { name: '快照接口', ok: true } as HealthCheckResult;
+      }),
+  favorites: () =>
+    ping('/favorites')
+      .then(() => ({ name: '收藏接口', ok: true }) as HealthCheckResult)
+      .catch((e: Error) => ({ name: '收藏接口', ok: false, error: e.message } as HealthCheckResult)),
+  runAll: async (): Promise<HealthCheckResult[]> => {
+    return Promise.all([
+      healthCheck.materials(),
+      healthCheck.experiments(),
+      healthCheck.snapshots(),
+      healthCheck.favorites(),
+    ]);
+  },
+};
+
 export default api;

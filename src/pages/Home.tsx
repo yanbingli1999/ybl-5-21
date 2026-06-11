@@ -4,6 +4,7 @@ import HeatCanvas from '@/components/HeatCanvas';
 import ControlBar from '@/components/ControlBar';
 import Timeline from '@/components/Timeline';
 import ExperimentPanel from '@/components/ExperimentPanel';
+import HealthCheckBar from '@/components/HealthCheckBar';
 import useSimulationStore from '@/store/useSimulationStore';
 import api from '@/services/api';
 import { Flame } from 'lucide-react';
@@ -53,6 +54,7 @@ export default function Home() {
 
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-950 overflow-hidden">
+      <HealthCheckBar />
       <header className="h-14 bg-slate-900/95 backdrop-blur-sm border-b border-slate-700 px-6 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/30">
